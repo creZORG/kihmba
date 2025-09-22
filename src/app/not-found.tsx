@@ -14,7 +14,7 @@ export default function NotFound() {
     const fetchLocation = async () => {
       setLoading(true);
       try {
-        const res = await fetch('http://ip-api.com/json/?fields=status,message,country,regionName,city,county');
+        const res = await fetch('https://ip-api.com/json/?fields=status,message,country,regionName,city,county');
         const data = await res.json();
         if (data.status === 'success') {
           const locationParts = [data.city, data.county, data.regionName, data.country].filter(Boolean);
