@@ -1,36 +1,34 @@
-"use client";
-
-import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import AnimatedBackground from '@/components/animated-background';
 import { Home, MapPin } from 'lucide-react';
+import { headers } from 'next/headers';
 
-export default function NotFound() {
-  const [location, setLocation] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+async function getLocation() {
+  const headersList = headers();
+  const ip = headersList.get('x-forwarded-for') || '8.8.8.8'; // fallback to a default IP
 
-  useEffect(() => {
-    const fetchLocation = async () => {
-      setLoading(true);
-      try {
-        const res = await fetch('https://ip-api.com/json/?fields=status,message,country,regionName,city,county');
-        const data = await res.json();
-        if (data.status === 'success') {
-          const locationParts = [data.city, data.county, data.regionName, data.country].filter(Boolean);
-          setLocation(locationParts.join(', '));
-        } else {
-          setLocation("Could not determine your location.");
-        }
-      } catch (error) {
-        console.error("Failed to fetch location", error);
-        setLocation("Could not determine your location.");
-      }
-      setLoading(false);
-    };
+  try {
+    const res = await fetch(`https://ip-api.com/json/${ip}?fields=status,message,country,regionName,city,county`);
+    if (!res.ok) {
+        return "Could not determine your location.";
+    }
+    const data = await res.json();
+    if (data.status === 'success') {
+      const locationParts = [data.city, data.county, data.regionName, data.country].filter(Boolean);
+      return locationParts.join(', ');
+    } else {
+      return "Could not determine your location.";
+    }
+  } catch (error) {
+    console.error("Failed to fetch location", error);
+    return "Could not determine your location.";
+  }
+}
 
-    fetchLocation();
-  }, []);
+
+export default async function NotFound() {
+  const location = await getLocation();
 
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-background p-4 text-center">
@@ -55,7 +53,7 @@ export default function NotFound() {
               <div className="mt-2 flex items-center justify-center rounded-lg border-2 border-dashed bg-card p-4">
                 <MapPin className="mr-3 h-5 w-5 text-accent" />
                 <p className="text-foreground">
-                  {loading ? "Finding you on the map..." : location}
+                  {location}
                 </p>
               </div>
             </div>
