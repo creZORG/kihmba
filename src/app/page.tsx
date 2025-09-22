@@ -25,11 +25,21 @@ export default function Home() {
     fetchQuote();
   }, []);
 
+  const siteName = "kihumba.com";
+  const greenShades = [
+    '#2E7D32', '#388E3C', '#43A047', '#4CAF50', '#66BB6A',
+    '#81C784', '#A5D6A7', '#C8E6C9', '#DCEDC8', '#E8F5E9', '#F1F8E9'
+  ];
+
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-background p-4 sm:p-6 md:p-8">
       <div className="z-10 w-full max-w-4xl text-center">
         <h1 className="text-4xl font-bold sm:text-5xl">
-          kihumba.com is coming soon...
+          {siteName.split('').map((char, index) => (
+            <span key={index} style={{ color: greenShades[index % greenShades.length] }}>
+              {char}
+            </span>
+          ))} is coming soon...
         </h1>
         <p className="mt-4 text-lg text-muted-foreground">
           I'm a little lazy at the moment
