@@ -6,23 +6,28 @@ import { headers } from 'next/headers';
 
 async function getLocation() {
   const headersList = headers();
-  const ip = headersList.get('x-forwarded-for') || '8.8.8.8'; // fallback to a default IP
+  // When running locally, x-forwarded-for might be null.
+  // The fallback of '8.8.8.8' is a public DNS, so location is generic.
+  const ip = headersList.get('x-forwarded-for') || '8.8.8.8'; 
 
   try {
     const res = await fetch(`https://ip-api.com/json/${ip}?fields=status,message,country,regionName,city,county`);
     if (!res.ok) {
-        return "Could not determine your location.";
+        return "Could not reach location service.";
     }
     const data = await res.json();
     if (data.status === 'success') {
       const locationParts = [data.city, data.county, data.regionName, data.country].filter(Boolean);
-      return locationParts.join(', ');
+      if (locationParts.length > 0) {
+        return locationParts.join(', ');
+      }
+      return "Location is too generic to display.";
     } else {
       return "Could not determine your location.";
     }
   } catch (error) {
     console.error("Failed to fetch location", error);
-    return "Could not determine your location.";
+    return "Failed to connect to location service.";
   }
 }
 
